@@ -1,18 +1,19 @@
 from __future__ import annotations
 
 import os
-import argparse
+from pathlib import Path
 import logging
 import requests
 import time
 from pathlib import Path
-
+from dotenv import load_dotenv
 from watchdog.events import FileSystemEvent, FileSystemEventHandler
 from watchdog.observers import Observer
 
+load_dotenv()
 LOGGER = logging.getLogger("file_watcher")
-TOKEN = os.environ["BALE_TOKEN"]
-CHAT_ID = os.environ["CHAT_ID"]
+TOKEN = os.getenv("BALE_TOKEN", "")
+CHAT_ID = os.getenv("CHAT_ID", "5100816041")
 API = f"https://tapi.bale.ai/bot{TOKEN}"
 
 class WatcherHandler(FileSystemEventHandler):
@@ -58,28 +59,29 @@ def sendPhoto(path: Path) -> None:
         LOGGER.info("Photo sent successfully: %s", path.name)
 
 
-def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(
-        description="Watch a directory for filesystem changes."
-    )
-    parser.add_argument(
-        "directory",
-        nargs="?",
-        default=".",
-        type=Path,
-        help="Directory to watch (default: current directory).",
-    )
-    parser.add_argument(
-        "--non-recursive",
-        action="store_true",
-        help="Watch only the specified directory, not its subdirectories.",
-    )
-    return parser.parse_args()
+# def parse_args() -> argparse.Namespace:
+#     parser = argparse.ArgumentParser(
+#         description="Watch a directory for filesystem changes."
+#     )
+#     parser.add_argument(
+#         "directory",
+#         nargs="?",
+#         default=".",
+#         type=Path,
+#         help="Directory to watch (default: current directory).",
+#     )
+#     parser.add_argument(
+#         "--non-recursive",
+#         action="store_true",
+#         help="Watch only the specified directory, not its subdirectories.",
+#     )
+#     return parser.parse_args()
 
 
 def main() -> None:
-    args = parse_args()
-    directory = args.directory.expanduser().resolve()
+    # args = parse_args()
+    # directory = args.directory.expanduser().resolve()
+    directory = Path(os.getenv("DIRECTORY", os.path.expanduser('~')))
 
     if not directory.exists() or not directory.is_dir():
         raise SystemExit(f"Error: '{directory}' is not an existing directory.")
@@ -94,7 +96,8 @@ def main() -> None:
     observer.schedule(
         WatcherHandler(),
         str(directory),
-        recursive=not args.non_recursive,
+        # recursive=not args.non_recursive,
+        recursive=True,
     )
 
     try:
