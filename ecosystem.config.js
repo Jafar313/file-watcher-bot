@@ -4,7 +4,7 @@ module.exports = {
       name: "file-watcher-bot",
       script: "./src/main.py",
       interpreter: "./.venv/bin/python",
-      cwd: "/home/jafar/Projects/file-watcher"
+      cwd: "~/Projects/file-watcher"
     }
   ]
 };
