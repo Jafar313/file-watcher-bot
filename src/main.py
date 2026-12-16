@@ -1,7 +1,9 @@
 from __future__ import annotations
 
+import os
 import argparse
 import logging
+import requests
 import time
 from pathlib import Path
 
@@ -9,7 +11,9 @@ from watchdog.events import FileSystemEvent, FileSystemEventHandler
 from watchdog.observers import Observer
 
 LOGGER = logging.getLogger("file_watcher")
-
+TOKEN = os.environ["BALE_TOKEN"]
+CHAT_ID = os.environ["CHAT_ID"]
+API = f"https://tapi.bale.ai/bot{TOKEN}"
 
 class WatcherHandler(FileSystemEventHandler):
     """Log file creation, modification, deletion, and move events."""
@@ -17,9 +21,9 @@ class WatcherHandler(FileSystemEventHandler):
     def on_any_event(self, event: FileSystemEvent) -> None:
         if event.is_directory or event.event_type not in {
             "created",
-            "modified",
-            "deleted",
-            "moved",
+            # "modified",
+            # "deleted",
+            # "moved",
         }:
             return
 
@@ -31,6 +35,27 @@ class WatcherHandler(FileSystemEventHandler):
             LOGGER.info("%s: %s -> %s", event_name, source, destination)
         else:
             LOGGER.info("%s: %s", event_name, source)
+            sendPhoto(source)
+
+def sendPhoto(path: Path) -> None:
+    url = f"{API}/sendPhoto"
+
+    with path.open("rb") as photo:
+        response = requests.post(
+            url,
+            data={"chat_id": CHAT_ID},
+            files={"photo": (path.name, photo)},
+            timeout=30
+        )
+
+    response.raise_for_status()
+
+    result = response.json()
+
+    if not result.get("ok"):
+        LOGGER.error("Failed to send photo %s: %s", path, result)
+    else:
+        LOGGER.info("Photo sent successfully: %s", path.name)
 
 
 def parse_args() -> argparse.Namespace:
