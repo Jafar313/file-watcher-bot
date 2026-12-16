@@ -5,6 +5,14 @@ It is a simple python script that watch a directory for file changs and show the
 ## How to run
 The following command will run the project using pm2 and send the `/home/jafar/Downloads/` as watching `directory` argument to the process:
 
+Linux environment:
+
 ```bash
-pm2 start filewatcher-config.js
+pm2 start ecosystem.config.js
+```
+
+Windows environment:
+
+```bash
+pm2 start ecosystem.windows.config.js
 ```
